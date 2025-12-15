@@ -228,9 +228,11 @@ func (cfg *Config) FormatDSN() string {
 
 	// [username[:password]@]
 	if len(cfg.User) > 0 {
+		cfg.User = url.QueryEscape(cfg.User)
 		buf.WriteString(cfg.User)
 		if len(cfg.Passwd) > 0 {
 			buf.WriteByte(':')
+			cfg.Passwd = url.QueryEscape(cfg.Passwd)
 			buf.WriteString(cfg.Passwd)
 		}
 		buf.WriteByte('@')
@@ -376,11 +378,11 @@ func ParseDSN(dsn string) (cfg *Config, err error) {
 						// Find the first ':' in dsn[:j]
 						for k = 0; k < j; k++ {
 							if dsn[k] == ':' {
-								cfg.Passwd = dsn[k+1 : j]
+								cfg.Passwd, _ = url.QueryUnescape(dsn[k+1 : j])
 								break
 							}
 						}
-						cfg.User = dsn[:k]
+						cfg.User, _ = url.QueryUnescape(dsn[:k])
 
 						break
 					}
